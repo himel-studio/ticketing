@@ -1,6 +1,11 @@
 # Ticketing — Sistema de Soporte Técnico
 
 [![CI](https://github.com/himelmaj/ticketing/actions/workflows/ci.yml/badge.svg)](https://github.com/himelmaj/ticketing/actions/workflows/ci.yml)
+[![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/)
+[![Angular 22](https://img.shields.io/badge/Angular-22-0F0F11?logo=angular&logoColor=white)](https://angular.dev/)
+[![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-0891B2?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 
 Aplicación web full-stack de gestión de tickets de soporte técnico construida con **Laravel 13 (API REST)**, **PostgreSQL 17**, **Angular 22 (Signal Forms + Tailwind CSS v4)** y **Docker Compose**.
 
