@@ -184,6 +184,8 @@ El repositorio incluye imágenes multi-stage optimizadas para producción:
 
 ### Desplegar en un servidor
 
+Por defecto, el puerto publicado de Nginx es `127.0.0.1:18080`; evita el conflicto con el puerto 8080 de Coolify y no publica la aplicación en la red. Con Coolify, configura el dominio en el servicio `web` (puerto interno 80) y mantén la API y PostgreSQL sin puertos publicados. Para una prueba local, ajusta `APP_URL` y `FRONTEND_URL` a la URL que usarás en el navegador; si utilizas un túnel SSH, conserva la URL de su extremo local.
+
 ```bash
 cp .env.prod.example .env.prod
 ```
