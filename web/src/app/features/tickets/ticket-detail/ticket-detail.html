@@ -1,3 +1,9 @@
+@if (notFound()) {
+  <app-not-found
+    heading="Ticket no encontrado"
+    description="El ticket solicitado no existe o se ha eliminado."
+  />
+} @else {
 <div class="space-y-6">
   <div>
     <a routerLink="/tickets" class="text-xs font-medium text-zinc-500 hover:text-zinc-950">
@@ -244,4 +250,4 @@
     </aside>
   </div>
   }
-</div>
+</div>}

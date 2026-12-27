@@ -29,8 +29,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('@features/users/user-list/user-list').then((m) => m.UserList),
       },
+      { path: 'ticket/:id', redirectTo: 'tickets/:id', pathMatch: 'full' },
       { path: '', redirectTo: 'tickets', pathMatch: 'full' },
     ],
   },
-  { path: '**', redirectTo: 'tickets' },
+  {
+    path: '**',
+    title: 'Página no encontrada',
+    loadComponent: () => import('@layout/not-found').then((m) => m.NotFound),
+  },
 ];

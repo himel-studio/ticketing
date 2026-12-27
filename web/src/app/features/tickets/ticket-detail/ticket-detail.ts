@@ -1,9 +1,10 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormField, FormRoot, form, required } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { finalize, firstValueFrom, forkJoin } from 'rxjs';
+import { EMPTY, catchError, finalize, firstValueFrom, forkJoin, switchMap } from 'rxjs';
 import {
   Ticket,
   TicketComment,
@@ -13,14 +14,16 @@ import {
 } from '@core/models/ticket.model';
 import { User } from '@core/models/user.model';
 import { AuthService } from '@core/services/auth.service';
+import { NotFound } from '@layout/not-found';
 import { TicketService } from '@core/services/ticket.service';
 
 @Component({
   selector: 'app-ticket-detail',
-  imports: [RouterLink, DatePipe, FormRoot, FormField],
+  imports: [RouterLink, DatePipe, FormRoot, FormField, NotFound],
   templateUrl: './ticket-detail.html',
 })
 export class TicketDetail implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly ticketService = inject(TicketService);
@@ -29,6 +32,7 @@ export class TicketDetail implements OnInit {
   protected readonly ticket = signal<Ticket | null>(null);
   protected readonly comments = signal<TicketComment[]>([]);
   protected readonly agents = signal<User[]>([]);
+  protected readonly notFound = signal(false);
   protected readonly loading = signal(true);
   protected readonly savingMeta = signal(false);
   protected readonly editing = signal(false);
@@ -139,13 +143,44 @@ export class TicketDetail implements OnInit {
   };
 
   ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-    if (!Number.isInteger(id) || id <= 0) {
-      void this.router.navigate(['/tickets']);
-      return;
-    }
+    this.route.paramMap
+      .pipe(
+        switchMap((params) => {
+          const rawId = params.get('id') ?? '';
+          const id = Number(rawId);
+          this.ticket.set(null);
+          this.comments.set([]);
+          this.editing.set(false);
+          this.errorMessage.set(null);
+          this.commentError.set(null);
 
-    this.loadTicket(id);
+          const invalidId = !/^[1-9][0-9]*$/.test(rawId) || !Number.isSafeInteger(id);
+          this.notFound.set(invalidId);
+          this.loading.set(!invalidId);
+
+          if (invalidId) return EMPTY;
+
+          return forkJoin({
+            ticket: this.ticketService.get(id),
+            comments: this.ticketService.listComments(id),
+          }).pipe(
+            catchError((err: unknown) => {
+              if (err instanceof HttpErrorResponse && err.status === 404) {
+                this.notFound.set(true);
+              } else {
+                this.errorMessage.set(this.extractError(err, 'No se pudo cargar el ticket.'));
+              }
+              return EMPTY;
+            }),
+            finalize(() => this.loading.set(false)),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ ticket, comments }) => {
+        this.ticket.set(ticket);
+        this.comments.set(comments);
+      });
 
     if (this.auth.isStaff()) {
       this.ticketService.listAgents().subscribe({
@@ -201,26 +236,6 @@ export class TicketDetail implements OnInit {
         this.errorMessage.set(this.extractError(err, 'No se pudo eliminar el ticket.'));
       },
     });
-  }
-
-  private loadTicket(id: number): void {
-    this.loading.set(true);
-    this.errorMessage.set(null);
-
-    forkJoin({
-      ticket: this.ticketService.get(id),
-      comments: this.ticketService.listComments(id),
-    })
-      .pipe(finalize(() => this.loading.set(false)))
-      .subscribe({
-        next: ({ ticket, comments }) => {
-          this.ticket.set(ticket);
-          this.comments.set(comments);
-        },
-        error: (err: unknown) => {
-          this.errorMessage.set(this.extractError(err, 'No se pudo cargar el ticket.'));
-        },
-      });
   }
 
   private extractError(err: unknown, fallback: string): string {
