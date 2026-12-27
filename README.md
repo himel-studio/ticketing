@@ -1,6 +1,6 @@
 # Ticketing — Sistema de Soporte Técnico
 
-[![CI](https://github.com/himelmaj/ticketing/actions/workflows/ci.yml/badge.svg)](https://github.com/himelmaj/ticketing/actions/workflows/ci.yml)
+[![CI](https://github.com/himel-studio/ticketing/actions/workflows/ci.yml/badge.svg)](https://github.com/himel-studio/ticketing/actions/workflows/ci.yml)
 [![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/)
 [![Angular 22](https://img.shields.io/badge/Angular-22-0F0F11?logo=angular&logoColor=white)](https://angular.dev/)
 [![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
