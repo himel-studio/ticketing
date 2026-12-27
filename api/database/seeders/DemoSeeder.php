@@ -13,6 +13,12 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
+        if (app()->isProduction()) {
+            $this->command?->warn('Demo data is disabled in production.');
+
+            return;
+        }
+
         $extraAgents = User::factory()->count(3)->agent()->create();
         $extraUsers = User::factory()->count(10)->create();
 

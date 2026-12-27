@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use Faker\Factory;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -16,7 +17,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        if (app()->isProduction()) {
+            $this->command?->warn('Demo accounts are disabled in production.');
+
+            return;
+        }
 
         User::updateOrCreate(
             ['email' => 'admin@ticketing.com'],
@@ -45,7 +50,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        if (! app()->isProduction() && class_exists(\Faker\Factory::class)) {
+        if (class_exists(Factory::class)) {
             $this->call(DemoSeeder::class);
         }
     }

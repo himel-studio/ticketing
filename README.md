@@ -202,8 +202,20 @@ Construye y levanta el stack de producción:
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 ```
 
-Para crear la cuenta inicial de administrador (o los datos de demo):
+Para crear la cuenta inicial de administrador en producción, utiliza el comando interactivo (no incluye contraseñas en el historial):
 
 ```bash
-docker compose -f docker-compose.prod.yml --env-file .env.prod exec api php artisan db:seed --force
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec api php artisan app:create-admin
 ```
+
+Los seeders de demostración no crean cuentas ni datos en producción.
+
+### Datos de demostración en un laboratorio aislado
+
+En un entorno desechable y privado, configura `APP_ENV=local` e `INSTALL_DEV_DEPENDENCIES=true` antes de construir la imagen. Usa una base de datos diferente de producción, por ejemplo `ticketing_lab`, y mantén `APP_PORT` ligado a localhost. Después de construir y arrancar, ejecuta:
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.lab exec api php artisan migrate:fresh --seed --force
+```
+
+**Atención:** `migrate:fresh` elimina todas las tablas de la base seleccionada. No lo ejecutes sobre datos reales. Crea `.env.lab` a partir de `.env.prod.example`, ajusta los valores anteriores y despliega con ese mismo archivo, idealmente en un proyecto Compose separado; nunca utilices el modo de demostración en un servidor público.

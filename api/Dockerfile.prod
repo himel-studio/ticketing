@@ -2,11 +2,14 @@ FROM composer:2 AS vendor
 
 WORKDIR /app
 
+ARG INSTALL_DEV_DEPENDENCIES=false
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-autoloader
+RUN set -eu; if [ "$INSTALL_DEV_DEPENDENCIES" = "true" ]; then dev_flag=""; else dev_flag="--no-dev"; fi; \
+    composer install $dev_flag --no-interaction --prefer-dist --no-scripts --no-autoloader
 
 COPY . .
-RUN composer dump-autoload --optimize --classmap-authoritative --no-dev --no-interaction
+RUN set -eu; if [ "$INSTALL_DEV_DEPENDENCIES" = "true" ]; then dev_flag=""; else dev_flag="--no-dev"; fi; \
+    composer dump-autoload --optimize --classmap-authoritative $dev_flag --no-interaction
 
 FROM dunglas/frankenphp:1-php8.4
 
