@@ -27,6 +27,16 @@ Incluye autenticación por tokens Bearer con Laravel Sanctum, control de acceso 
 ### Inicio de sesión
 ![Inicio de sesión](docs/screenshots/login.png)
 
+### Versión móvil
+
+| Listado de tickets | Detalle del ticket |
+| --- | --- |
+| ![Listado de tickets en móvil](docs/screenshots/tickets-mobile.png) | ![Detalle del ticket en móvil](docs/screenshots/ticket-detail-mobile.png) |
+
+| Gestión de usuarios | Inicio de sesión |
+| --- | --- |
+| ![Gestión de usuarios en móvil](docs/screenshots/users-mobile.png) | ![Inicio de sesión en móvil](docs/screenshots/login-mobile.png) |
+
 ---
 
 ## Stack técnico
