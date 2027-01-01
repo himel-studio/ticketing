@@ -84,3 +84,35 @@ jobs:
 
       - name: Build Angular production bundle
         run: npm run build
+
+  production-compose:
+    runs-on: ubuntu-latest
+    env:
+      DB_DATABASE: ticketing_ci
+      DB_USERNAME: ticketing_ci
+      DB_PASSWORD: ci-only-disposable-password
+      APP_ENV: production
+      APP_PORT: "127.0.0.1:18080"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate disposable application key
+        run: echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+
+      - name: Start production containers
+        run: docker compose -f docker-compose.prod.yml up -d --build --wait --wait-timeout 180
+
+      - name: Verify isolation and health
+        run: |
+          docker compose -f docker-compose.prod.yml exec -T api sh -c 'test "$(id -u)" != 0 && test ! -w /app/app && test -w /app/storage && test -w /app/bootstrap/cache'
+          api_id=$(docker compose -f docker-compose.prod.yml ps -q api)
+          test "$(docker inspect -f '{{.HostConfig.Privileged}}' "$api_id")" = false
+          test "$(docker inspect -f '{{json .HostConfig.CapDrop}}' "$api_id")" = '["ALL"]'
+          docker inspect -f '{{json .HostConfig.SecurityOpt}}' "$api_id" | grep -q no-new-privileges
+          curl --fail --silent --show-error http://127.0.0.1:18080/up
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' -H 'Accept: application/json' http://127.0.0.1:18080/api/auth/me)" = 401
+
+      - name: Remove disposable CI containers
+        if: always()
+        run: docker compose -f docker-compose.prod.yml down -v

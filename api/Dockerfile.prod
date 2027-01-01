@@ -21,12 +21,16 @@ WORKDIR /app
 
 COPY --from=vendor /app /app
 
-RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache \
+# Port 8000 does not require the capability bundled with FrankenPHP.
+RUN setcap -r /usr/local/bin/frankenphp \
+    && mkdir -p resources/views storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache /config/caddy /data/caddy \
+    && chown -R www-data:www-data storage bootstrap/cache /config/caddy /data/caddy \
     && cp docker/entrypoint.sh /usr/local/bin/entrypoint.sh \
     && sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
     && chmod +x /usr/local/bin/entrypoint.sh
 
+ENV SERVER_NAME=:8000
+USER www-data
 EXPOSE 8000
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
