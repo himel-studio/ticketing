@@ -37,13 +37,13 @@ class UpdateTicketRequest extends FormRequest
             'title' => ['sometimes', 'required', 'string', 'max:255'],
             'description' => ['sometimes', 'required', 'string'],
             'priority' => ['sometimes', 'required', 'string', Rule::enum(TicketPriority::class)],
-            'status' => $isStaff ? ['sometimes', 'required', 'string', Rule::enum(TicketStatus::class)] : ['prohibited'],
+            'status' => $isStaff ? ['sometimes', 'required', 'string', Rule::enum(TicketStatus::class)] : ['missing'],
             'assigned_to' => $isStaff ? [
                 'sometimes',
                 'nullable',
                 'integer',
                 Rule::exists('users', 'id')->whereIn('role', [UserRole::Agent->value, UserRole::Admin->value]),
-            ] : ['prohibited'],
+            ] : ['missing'],
         ];
     }
 }
