@@ -23,11 +23,13 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
+        DemoSeeder::validateDemoConfiguration();
+
         User::updateOrCreate(
             ['email' => 'admin@ticketing.com'],
             [
                 'name' => 'Admin',
-                'password' => 'password',
+                'password' => config('demo.password'),
                 'role' => UserRole::Admin,
             ]
         );
@@ -36,7 +38,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'agent@ticketing.com'],
             [
                 'name' => 'Agente Soporte',
-                'password' => 'password',
+                'password' => config('demo.password'),
                 'role' => UserRole::Agent,
             ]
         );
@@ -45,7 +47,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'user@ticketing.com'],
             [
                 'name' => 'Usuario Demo',
-                'password' => 'password',
+                'password' => config('demo.password'),
                 'role' => UserRole::User,
             ]
         );

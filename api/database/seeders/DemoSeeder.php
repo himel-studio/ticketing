@@ -8,9 +8,33 @@ use App\Models\Ticket;
 use App\Models\TicketComment;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use RuntimeException;
 
 class DemoSeeder extends Seeder
 {
+    public static function validateDemoConfiguration(): void
+    {
+        if (!app()->environment('demo')) {
+            return;
+        }
+
+        if (DB::connection()->getDatabaseName() !== 'ticketing_demo') {
+            throw new RuntimeException('The demo seeder requires the isolated ticketing_demo database.');
+        }
+
+        if (!class_exists(\Faker\Factory::class)) {
+            throw new RuntimeException('Faker is required to generate the demo data.');
+        }
+
+        $password = config('demo.password');
+
+        if (!is_string($password) || strlen($password) < 12 || $password === 'password') {
+            throw new RuntimeException('Set DEMO_PASSWORD to a strong password before seeding the demo.');
+        }
+    }
+
     public function run(): void
     {
         if (app()->isProduction()) {
@@ -19,8 +43,19 @@ class DemoSeeder extends Seeder
             return;
         }
 
-        $extraAgents = User::factory()->count(3)->agent()->create();
-        $extraUsers = User::factory()->count(10)->create();
+        self::validateDemoConfiguration();
+
+        $extraAgents = User::factory()->count(3)->agent();
+        $extraUsers = User::factory()->count(10);
+
+        if (app()->environment('demo')) {
+            // Generated personas are not intended to be shared login accounts.
+            $extraAgents = $extraAgents->state(fn () => ['password' => Str::random(48)]);
+            $extraUsers = $extraUsers->state(fn () => ['password' => Str::random(48)]);
+        }
+
+        $extraAgents = $extraAgents->create();
+        $extraUsers = $extraUsers->create();
 
         $staff = User::whereIn('role', [UserRole::Admin->value, UserRole::Agent->value])->get();
         $demoUser = User::where('email', 'user@ticketing.com')->first();

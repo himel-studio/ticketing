@@ -229,3 +229,13 @@ docker compose -f docker-compose.prod.yml --env-file .env.lab exec api php artis
 ```
 
 **Atención:** `migrate:fresh` elimina todas las tablas de la base seleccionada. No lo ejecutes sobre datos reales. Crea `.env.lab` a partir de `.env.prod.example`, ajusta los valores anteriores y despliega con ese mismo archivo, idealmente en un proyecto Compose separado; nunca utilices el modo de demostración en un servidor público.
+
+### Demo de portfolio
+
+Usa una base separada denominada `ticketing_demo`. Configura `APP_ENV=demo`,
+`INSTALL_DEV_DEPENDENCIES=true` y una `DEMO_PASSWORD` fuerte (mínimo 12 caracteres)
+en el entorno del despliegue, nunca en Git. Después de migrar la base, ejecuta
+`php artisan db:seed --force` una sola vez. Las tres cuentas demo usan esa
+contraseña; los usuarios ficticios adicionales reciben contraseñas aleatorias.
+No compartas la contraseña de administración con personas que no deban gestionar
+los datos de la demo. Los seeders siguen bloqueados en producción.

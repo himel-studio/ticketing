@@ -28,11 +28,29 @@ class ProductionSetupTest extends TestCase
 
     public function test_lab_seeder_creates_demo_tickets_and_comments(): void
     {
+        $password = 'example-demo-test-password';
+        config(['demo.password' => $password]);
+
         $this->seed(DatabaseSeeder::class);
+
+        foreach (['admin', 'agent', 'user'] as $role) {
+            $user = User::where('email', $role.'@ticketing.com')->firstOrFail();
+            $this->assertTrue(Hash::check($password, $user->password));
+        }
 
         $this->assertDatabaseCount('users', 16);
         $this->assertDatabaseCount('tickets', 35);
         $this->assertTrue(TicketComment::exists());
+    }
+
+    public function test_demo_seeder_blocks_a_database_other_than_the_demo_database(): void
+    {
+        $this->app->instance('env', 'demo');
+        config(['demo.password' => 'example-demo-test-password']);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('The demo seeder requires the isolated ticketing_demo database.');
+        DemoSeeder::validateDemoConfiguration();
     }
 
     public function test_admin_command_creates_an_admin_with_a_hashed_password(): void
