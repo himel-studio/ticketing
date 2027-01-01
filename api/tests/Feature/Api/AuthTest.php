@@ -37,6 +37,35 @@ class AuthTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
+    public function test_expired_token_cannot_access_api(): void
+    {
+        config(['sanctum.expiration' => 480]);
+        $user = User::factory()->create();
+        $token = $user->createToken('test-token');
+        $token->accessToken->forceFill([
+            'created_at' => now()->subMinutes(481),
+        ])->save();
+
+        $this->withToken($token->plainTextToken)
+            ->getJson('/api/auth/me')
+            ->assertUnauthorized();
+    }
+
+    public function test_token_within_expiration_can_access_api(): void
+    {
+        config(['sanctum.expiration' => 480]);
+        $user = User::factory()->create();
+        $token = $user->createToken('test-token');
+        $token->accessToken->forceFill([
+            'created_at' => now()->subMinutes(479),
+        ])->save();
+
+        $this->withToken($token->plainTextToken)
+            ->getJson('/api/auth/me')
+            ->assertOk()
+            ->assertJsonPath('data.id', $user->id);
+    }
+
     public function test_login_rejects_invalid_credentials(): void
     {
         User::factory()->create([

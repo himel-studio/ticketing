@@ -154,6 +154,8 @@ El seeder crea 3 cuentas fijas (todas con contraseña `password`) junto con usua
 
 Todas las rutas privadas requieren la cabecera `Authorization: Bearer <token>` y `Accept: application/json`.
 
+Los tokens Bearer caducan a los 480 minutos (8 horas) desde su emisión. Puedes configurar el plazo en minutos mediante `SANCTUM_TOKEN_EXPIRATION`.
+
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
 | `POST` | `/api/auth/login` | Público (`throttle:10,1`) | Inicia sesión y devuelve token Bearer + usuario |
