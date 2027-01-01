@@ -156,9 +156,11 @@ Todas las rutas privadas requieren la cabecera `Authorization: Bearer <token>` y
 
 Los tokens Bearer caducan a los 480 minutos (8 horas) desde su emisión. Puedes configurar el plazo en minutos mediante `SANCTUM_TOKEN_EXPIRATION`.
 
+La API limita las peticiones autenticadas a 120/min por cuenta y las operaciones de escritura a 30/min por cuenta. El login tiene límites por IP, cuenta y global; Nginx limita el tráfico agregado hacia la API antes de llegar al backend.
+
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
-| `POST` | `/api/auth/login` | Público (`throttle:10,1`) | Inicia sesión y devuelve token Bearer + usuario |
+| `POST` | `/api/auth/login` | Público (10/min por IP) | Inicia sesión y devuelve token Bearer + usuario |
 | `GET` | `/api/auth/me` | Autenticado | Devuelve el perfil del usuario actual |
 | `POST` | `/api/auth/logout` | Autenticado | Revoca el token actual |
 | `GET` | `/api/tickets` | Autenticado | Lista paginada con filtros `status`, `priority`, `assigned_to`, `search` |
